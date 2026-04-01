@@ -7,6 +7,7 @@ import {
   AreaChart, Area, PieChart, Pie, Cell,
   XAxis, YAxis, Tooltip, ResponsiveContainer, Legend,
 } from "recharts";
+import { exportDashboardPDF } from "../services/pdfExport";
 
 const COLORS = ["#6366f1", "#f59e0b", "#ef4444", "#10b981", "#3b82f6", "#ec4899"];
 
@@ -101,6 +102,14 @@ const Dashboard = () => {
           )}
         </div>
         <div className="flex items-center gap-3">
+          <button
+            onClick={() => stats && exportDashboardPDF(stats, charts)}
+            disabled={!stats}
+            className="p-2.5 rounded-xl bg-white border shadow-sm hover:bg-gray-50 transition text-sm disabled:opacity-40"
+            title="Export PDF"
+          >
+            📄
+          </button>
           <button
             onClick={fetchAll}
             className="p-2.5 rounded-xl bg-white border shadow-sm hover:bg-gray-50 transition text-sm"

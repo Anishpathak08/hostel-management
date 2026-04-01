@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AdminLayout from "../components/AdminLayout";
 import { getPayments, addPayment, updatePayment, deletePayment, getStudents } from "../services/api";
+import { exportPaymentsPDF } from "../services/pdfExport";
 
 const PaymentManagement = () => {
   const [payments, setPayments] = useState([]);
@@ -82,6 +83,14 @@ const PaymentManagement = () => {
             <input type="text" placeholder="Search payments..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10 pr-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500 outline-none text-sm w-56" />
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">🔍</span>
           </div>
+          <button
+            onClick={() => exportPaymentsPDF(payments)}
+            disabled={payments.length === 0}
+            className="px-4 py-2.5 bg-white border rounded-xl text-sm font-semibold hover:bg-gray-50 transition shadow-sm disabled:opacity-40"
+            title="Export PDF"
+          >
+            📄 Export PDF
+          </button>
           <button
             onClick={() => { setShowForm(!showForm); setEditingPayment(null); setForm({ studentId: "", amount: "", status: "pending" }); }}
             className="px-5 py-2.5 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition shadow-md hover:shadow-lg"

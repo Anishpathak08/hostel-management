@@ -4,6 +4,9 @@ import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 import NotificationDropdown from "./NotificationDropdown";
 import ThemeToggle from "./ThemeToggle";
+import { useCompact } from "../context/CompactContext";
+import SOSButton from "./SOSButton";
+import FAQChatbot from "./FAQChatbot";
 
 const studentLinks = [
   { label: "My Dashboard", path: "/student", icon: "🏠" },
@@ -23,16 +26,17 @@ const studentLinks = [
 const StudentLayout = ({ children }) => {
   const { user, logout } = useAuth();
   const { isDark } = useTheme();
+  const { isCompact } = useCompact();
   const navigate = useNavigate();
 
   return (
     <div className={`min-h-screen flex ${isDark ? "dark-theme" : ""}`}>
       {/* SIDEBAR */}
-      <aside className={`w-64 text-white flex flex-col fixed h-full z-20 ${
+      <aside className={`${isCompact ? "w-52" : "w-64"} text-white flex flex-col fixed h-full z-20 ${
         isDark ? "bg-[#0d0f1a]" : "bg-[#1a1a2e]"
       }`}>
         <div
-          className="px-6 py-6 border-b border-white/10 cursor-pointer"
+          className={`${isCompact ? "px-4 py-3" : "px-6 py-6"} border-b border-white/10 cursor-pointer`}
           onClick={() => navigate("/student")}
         >
           <span className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-pink-400">
@@ -41,7 +45,7 @@ const StudentLayout = ({ children }) => {
           <p className="text-xs text-white/50 mt-1">Student Portal</p>
         </div>
 
-        <nav className="flex-1 px-4 py-6 space-y-1 text-sm overflow-y-auto">
+        <nav className={`flex-1 px-4 ${isCompact ? "py-3 space-y-0.5" : "py-6 space-y-1"} text-sm overflow-y-auto`}>
           {studentLinks.map((item, i) =>
             item.section ? (
               <p key={i} className="text-[10px] uppercase tracking-wider text-white/30 font-semibold px-4 pt-4 pb-1">{item.section}</p>
@@ -51,7 +55,7 @@ const StudentLayout = ({ children }) => {
               to={item.path}
               end={item.path === "/student"}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-4 py-2.5 rounded-lg transition ${
+                `flex items-center gap-3 px-4 ${isCompact ? "py-1.5" : "py-2.5"} rounded-lg transition ${
                   isActive
                     ? "bg-violet-600/30 text-white font-semibold"
                     : "text-white/70 hover:bg-white/10 hover:text-white"
@@ -65,10 +69,10 @@ const StudentLayout = ({ children }) => {
           )}
         </nav>
 
-        <div className="px-4 py-4 border-t border-white/10">
+        <div className={`px-4 ${isCompact ? "py-2" : "py-4"} border-t border-white/10`}>
           <button
             onClick={logout}
-            className="w-full px-4 py-3 rounded-lg text-sm text-white/70 hover:bg-red-500/20 hover:text-red-300 transition text-left"
+            className={`w-full px-4 ${isCompact ? "py-2" : "py-3"} rounded-lg text-sm text-white/70 hover:bg-red-500/20 hover:text-red-300 transition text-left`}
           >
             🚪 Logout
           </button>
@@ -76,9 +80,9 @@ const StudentLayout = ({ children }) => {
       </aside>
 
       {/* MAIN */}
-      <div className={`flex-1 ml-64 ${isDark ? "bg-[#0e1420]" : "bg-gray-50"}`}>
+      <div className={`flex-1 ${isCompact ? "ml-52" : "ml-64"} ${isDark ? "bg-[#0e1420]" : "bg-gray-50"}`}>
         {/* TOP BAR */}
-        <header className={`sticky top-0 z-10 backdrop-blur px-8 py-4 flex justify-between items-center border-b ${
+        <header className={`sticky top-0 z-10 backdrop-blur ${isCompact ? "px-4 py-2" : "px-8 py-4"} flex justify-between items-center border-b ${
           isDark
             ? "bg-[#151c2c]/80 border-white/[0.06]"
             : "bg-white/80 border-gray-200"
@@ -109,11 +113,14 @@ const StudentLayout = ({ children }) => {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
-          className="p-8"
+          className={isCompact ? "p-4" : "p-8"}
         >
           {children}
         </motion.main>
       </div>
+
+      <SOSButton />
+      <FAQChatbot />
     </div>
   );
 };

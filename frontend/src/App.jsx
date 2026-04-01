@@ -22,6 +22,7 @@ import MaintenanceAdmin from "./pages/MaintenanceAdmin";
 import LeaveAdmin from "./pages/LeaveAdmin";
 import InspectionAdmin from "./pages/InspectionAdmin";
 import ChatPage from "./pages/ChatPage";
+import SOSAdmin from "./pages/SOSAdmin";
 
 // New feature imports — Student
 import StudentRoomSwap from "./pages/StudentRoomSwap";
@@ -32,6 +33,7 @@ import StudentAnnouncements from "./pages/StudentAnnouncements";
 
 import { AuthProvider } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
+import { CompactProvider } from "./context/CompactContext";
 import ProtectedRoute from "./routes/ProtectedRoute";
 
 function App() {
@@ -39,6 +41,7 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <ThemeProvider>
+        <CompactProvider>
         <Routes>
           {/* Public */}
           <Route path="/" element={<Home />} />
@@ -60,6 +63,7 @@ function App() {
           <Route path="/dashboard/room-swaps" element={<ProtectedRoute allowedRoles={["admin"]}><RoomSwapAdmin /></ProtectedRoute>} />
           <Route path="/dashboard/leaves" element={<ProtectedRoute allowedRoles={["admin"]}><LeaveAdmin /></ProtectedRoute>} />
           <Route path="/dashboard/chat" element={<ProtectedRoute allowedRoles={["admin"]}><ChatPage /></ProtectedRoute>} />
+          <Route path="/dashboard/sos" element={<ProtectedRoute allowedRoles={["admin"]}><SOSAdmin /></ProtectedRoute>} />
           <Route path="/dashboard/settings" element={<ProtectedRoute allowedRoles={["admin"]}><Settings /></ProtectedRoute>} />
 
           {/* Student Routes */}
@@ -74,6 +78,7 @@ function App() {
           <Route path="/student/chat" element={<ProtectedRoute allowedRoles={["student"]}><ChatPage /></ProtectedRoute>} />
           <Route path="/student/settings" element={<ProtectedRoute allowedRoles={["student"]}><Settings /></ProtectedRoute>} />
         </Routes>
+        </CompactProvider>
         </ThemeProvider>
       </AuthProvider>
     </BrowserRouter>

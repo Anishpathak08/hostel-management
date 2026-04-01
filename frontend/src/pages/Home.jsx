@@ -130,6 +130,8 @@ const Home = () => {
           { emoji: "\uD83D\uDCCA", left: "10%", top: "72%", dur: 4.6 },
           { emoji: "\uD83C\uDF93", left: "82%", top: "68%", dur: 3.8 },
           { emoji: "\uD83D\uDD10", left: "50%", top: "18%", dur: 5.4 },
+          { emoji: "\uD83D\uDEA8", left: "18%", top: "52%", dur: 4.0 },
+          { emoji: "\uD83E\uDD16", left: "76%", top: "48%", dur: 4.8 },
         ].map((icon, i) => (
           <motion.div
             key={i}
@@ -182,9 +184,9 @@ const Home = () => {
                 transition={{ duration: 0.9, delay: 0.22 }}
                 className="mt-6 text-lg text-white/60 max-w-xl leading-relaxed"
               >
-                Manage rooms, students, attendance, complaints and payments
-                from a single dashboard — built for hostel owners who want
-                control, transparency and growth.
+                Manage rooms, students, attendance, complaints, payments,
+                mess menus, maintenance, leave requests — with SOS alerts,
+                PDF reports and an AI assistant — all from one dashboard.
               </motion.p>
 
               <motion.div
@@ -355,15 +357,21 @@ const Home = () => {
             initial="hidden"
             whileInView="show"
             viewport={{ once: true }}
-            className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"
+            className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
           >
             {[
               { icon: "\uD83C\uDFE0", title: "Room Management", desc: "Add, edit and track room availability with real-time occupancy data.", color: "from-blue-500 to-blue-600" },
-              { icon: "\uD83C\uDF93", title: "Student Portal", desc: "Students access their profile, payments and complaints easily.", color: "from-violet-500 to-violet-600" },
-              { icon: "\uD83D\uDCB3", title: "Payment Tracking", desc: "Record fees, generate receipts and monitor pending dues.", color: "from-emerald-500 to-emerald-600" },
-              { icon: "\uD83D\uDCCB", title: "Attendance System", desc: "Daily attendance tracking with date-wise records and analytics.", color: "from-cyan-500 to-cyan-600" },
-              { icon: "\uD83D\uDCE2", title: "Complaint Handling", desc: "Students file issues and admins resolve them with status tracking.", color: "from-amber-500 to-amber-600" },
-              { icon: "\uD83D\uDCCA", title: "Analytics Dashboard", desc: "Charts, trends and insights for data-driven decisions.", color: "from-rose-500 to-rose-600" },
+              { icon: "\uD83C\uDF93", title: "Student Portal", desc: "Students access their profile, payments, complaints and an AI chatbot for instant help.", color: "from-violet-500 to-violet-600" },
+              { icon: "\uD83D\uDCB3", title: "Payment Tracking", desc: "Record fees, track pending dues and export PDF payment reports.", color: "from-emerald-500 to-emerald-600" },
+              { icon: "\uD83D\uDCCB", title: "Attendance System", desc: "Daily attendance with date-wise records, analytics and PDF export.", color: "from-cyan-500 to-cyan-600" },
+              { icon: "\uD83D\uDCE2", title: "Complaint Handling", desc: "Students file issues, admins resolve them with full status tracking.", color: "from-amber-500 to-amber-600" },
+              { icon: "\uD83D\uDCCA", title: "Analytics Dashboard", desc: "Charts, trends and insights with downloadable PDF reports.", color: "from-rose-500 to-rose-600" },
+              { icon: "\uD83D\uDEA8", title: "Emergency SOS", desc: "Students trigger instant emergency alerts that notify all admins with room details.", color: "from-red-500 to-red-600" },
+              { icon: "\uD83E\uDD16", title: "AI FAQ Chatbot", desc: "Built-in smart assistant answers student questions about hostel life 24/7.", color: "from-indigo-500 to-indigo-600" },
+              { icon: "\uD83D\uDCC4", title: "PDF Reports", desc: "Export dashboard stats, payments and attendance as branded PDF documents.", color: "from-teal-500 to-teal-600" },
+              { icon: "\uD83C\uDF5D", title: "Mess Menu & Feedback", desc: "Daily meal menus with student rating and feedback system.", color: "from-orange-500 to-orange-600" },
+              { icon: "\uD83C\uDFAB", title: "Leave Management", desc: "Students apply for leave or outing passes, admins approve with one click.", color: "from-pink-500 to-pink-600" },
+              { icon: "\uD83D\uDD04", title: "Room Swaps & More", desc: "Room swap requests, visitor logs, maintenance tracking and announcements.", color: "from-sky-500 to-sky-600" },
             ].map((f, i) => (
               <motion.div
                 key={i}
@@ -538,8 +546,8 @@ const Home = () => {
             {[
               { number: 50, suffix: "+", label: "Hostels Managed", color: "from-blue-400 to-cyan-400" },
               { number: 10, suffix: "K+", label: "Students Registered", color: "from-violet-400 to-purple-400" },
-              { number: 99, suffix: "%", label: "System Uptime", color: "from-emerald-400 to-cyan-400" },
-              { number: 24, suffix: "/7", label: "Admin Support", color: "from-amber-400 to-orange-400" },
+              { number: 15, suffix: "+", label: "Powerful Features", color: "from-emerald-400 to-cyan-400" },
+              { number: 24, suffix: "/7", label: "AI Assistant & SOS", color: "from-amber-400 to-orange-400" },
             ].map((stat, i) => (
               <motion.div
                 key={i}

@@ -31,6 +31,7 @@ const maintenanceRoutes = require('./routes/maintenanceRoutes');
 const leaveRoutes = require('./routes/leaveRoutes');
 const messageRoutes = require('./routes/messageRoutes');
 const inspectionRoutes = require('./routes/inspectionRoutes');
+const sosRoutes = require('./routes/sosRoutes');
 
 app.use('/api', userRoutes);
 app.use('/api', roomRoutes);
@@ -48,6 +49,7 @@ app.use('/api', maintenanceRoutes);
 app.use('/api', leaveRoutes);
 app.use('/api', messageRoutes);
 app.use('/api', inspectionRoutes);
+app.use('/api', sosRoutes);
 
 // Health check
 app.get('/', (req, res) => {

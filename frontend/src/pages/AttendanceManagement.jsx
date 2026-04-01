@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import AdminLayout from "../components/AdminLayout";
 import { getStudents, markAttendance, getAttendanceByDate } from "../services/api";
+import { exportAttendancePDF } from "../services/pdfExport";
 
 const AttendanceManagement = () => {
   const [students, setStudents] = useState([]);
@@ -68,14 +69,24 @@ const AttendanceManagement = () => {
 
   return (
     <AdminLayout>
-      <div className="flex justify-between items-center mb-8">
+      <div className="flex flex-wrap justify-between items-center mb-8 gap-4">
         <h2 className="text-3xl font-bold text-gray-800">Attendance</h2>
-        <input
-          type="date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-          className="px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
-        />
+        <div className="flex items-center gap-3">
+          <input
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            className="px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
+          />
+          <button
+            onClick={() => exportAttendancePDF(students, attendance, date)}
+            disabled={students.length === 0}
+            className="px-4 py-2.5 bg-white border rounded-xl text-sm font-semibold hover:bg-gray-50 transition shadow-sm disabled:opacity-40"
+            title="Export PDF"
+          >
+            📄 Export PDF
+          </button>
+        </div>
       </div>
 
       {/* Stats */}

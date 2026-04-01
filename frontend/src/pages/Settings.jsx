@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
+import { useCompact } from "../context/CompactContext";
 import AdminLayout from "../components/AdminLayout";
 import StudentLayout from "../components/StudentLayout";
 import { getProfile, updateProfile, changePassword, uploadAvatar, exportMyData } from "../services/api";
@@ -17,6 +18,7 @@ const tabs = [
 const Settings = () => {
   const { user, updateUser } = useAuth();
   const { isDark, toggleTheme } = useTheme();
+  const { isCompact, setIsCompact } = useCompact();
   const fileRef = useRef(null);
   const isAdmin = user?.role === "admin";
   const Layout = isAdmin ? AdminLayout : StudentLayout;
@@ -38,7 +40,8 @@ const Settings = () => {
 
   // Preferences
   const [emailNotifs, setEmailNotifs] = useState(() => localStorage.getItem("hostelms-email-notifs") !== "false");
-  const [compactMode, setCompactMode] = useState(() => localStorage.getItem("hostelms-compact") === "true");
+  const compactMode = isCompact;
+  const setCompactMode = setIsCompact;
 
   useEffect(() => {
     getProfile()

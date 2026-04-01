@@ -126,5 +126,11 @@ export const getInspections = () => API.get('/inspections');
 export const updateInspection = (id, data) => API.put(`/inspections/${id}`, data);
 export const deleteInspection = (id) => API.delete(`/inspections/${id}`);
 
+// SOS Alerts
+export const triggerSOS = (data) => API.post('/sos', data);
+export const getSOSAlerts = () => API.get('/sos');
+export const getActiveSOSCount = () => API.get('/sos/active-count');
+export const resolveSOS = (id) => API.put(`/sos/${id}/resolve`);
+
 export default API;
 
