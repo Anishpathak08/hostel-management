@@ -147,56 +147,7 @@ The frontend runs on `http://localhost:3000` and the backend API on `http://loca
 
 ---
 
-## 🗄 Database Schema
 
-The system uses **16 MySQL tables**:
-
-| Table | Purpose |
-|---|---|
-| `users` | Admin and student accounts |
-| `students` | Student personal details |
-| `rooms` | Room info and occupancy |
-| `payments` | Fee payment records |
-| `complaints` | Student complaints |
-| `attendance` | Daily attendance |
-| `notifications` | System notifications |
-| `room_swap_requests` | Room change requests |
-| `mess_menu` | Daily meal schedules |
-| `meal_feedback` | Meal ratings and comments |
-| `visitor_log` | Visitor entry records |
-| `announcements` | Hostel announcements |
-| `maintenance_requests` | Repair requests |
-| `leave_requests` | Leave applications |
-| `messages` | User-to-user messages |
-| `room_inspections` | Inspection reports |
-
----
-
-## 🔗 API Endpoints
-
-All API routes are prefixed with `/api`:
-
-| Route | Description |
-|---|---|
-| `/api/auth/register` | User registration |
-| `/api/auth/login` | User login |
-| `/api/rooms` | Room CRUD |
-| `/api/students` | Student management |
-| `/api/payments` | Payment tracking |
-| `/api/complaints` | Complaint handling |
-| `/api/attendance` | Attendance records |
-| `/api/announcements` | Announcements CRUD |
-| `/api/mess-menu` | Meal menu management |
-| `/api/visitor-log` | Visitor tracking |
-| `/api/maintenance` | Maintenance requests |
-| `/api/inspections` | Room inspections |
-| `/api/room-swaps` | Room swap requests |
-| `/api/leave` | Leave management |
-| `/api/messages` | Messaging |
-| `/api/notifications` | Notifications |
-| `/api/dashboard` | Dashboard analytics |
-
----
 
 ## 📄 License
 
