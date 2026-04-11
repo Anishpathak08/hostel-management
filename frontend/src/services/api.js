@@ -16,6 +16,8 @@ API.interceptors.request.use((config) => {
 // Auth APIs
 export const registerUser = (userData) => API.post('/register', userData);
 export const loginUser = (credentials) => API.post('/login', credentials);
+export const forgotPassword = (data) => API.post('/forgot-password', data);
+export const resetPassword = (data) => API.post('/reset-password', data);
 
 // Profile / Settings APIs
 export const getProfile = () => API.get('/profile');

@@ -79,6 +79,39 @@ const UserModel = {
       callback
     );
   },
+
+  // Password reset methods
+  createPasswordReset: (email, token, expiresAt, callback) => {
+    connection.query(
+      'INSERT INTO password_resets (email, token, expires_at) VALUES (?, ?, ?)',
+      [email, token, expiresAt],
+      callback
+    );
+  },
+
+  findValidResetToken: (token, callback) => {
+    connection.query(
+      'SELECT * FROM password_resets WHERE token = ? AND used = 0 AND expires_at > NOW()',
+      [token],
+      callback
+    );
+  },
+
+  markResetTokenUsed: (token, callback) => {
+    connection.query(
+      'UPDATE password_resets SET used = 1 WHERE token = ?',
+      [token],
+      callback
+    );
+  },
+
+  updatePasswordByEmail: (email, hashedPassword, callback) => {
+    connection.query(
+      'UPDATE users SET password = ? WHERE email = ?',
+      [hashedPassword, email],
+      callback
+    );
+  },
 };
 
 module.exports = UserModel;

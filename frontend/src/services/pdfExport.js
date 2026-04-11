@@ -1,5 +1,5 @@
 import jsPDF from "jspdf";
-import "jspdf-autotable";
+import autoTable from "jspdf-autotable";
 
 const BRAND = "HostelMS";
 const BRAND_COLOR = [99, 102, 241]; // indigo-500
@@ -56,7 +56,7 @@ export const exportDashboardPDF = (stats, charts) => {
     ["Unresolved Complaints", stats.complaints?.pending || 0],
   ];
 
-  doc.autoTable({
+  autoTable(doc, {
     startY: y,
     head: [["Metric", "Value"]],
     body: overview,
@@ -74,7 +74,7 @@ export const exportDashboardPDF = (stats, charts) => {
     doc.text("Payment Trends (Last 6 Months)", 14, y);
     y += 6;
 
-    doc.autoTable({
+    autoTable(doc, {
       startY: y,
       head: [["Month", "Paid (₹)", "Pending (₹)"]],
       body: charts.paymentTrends.map((t) => [t.month, Number(t.paid).toLocaleString(), Number(t.pending).toLocaleString()]),
@@ -102,7 +102,7 @@ export const exportPaymentsPDF = (payments) => {
   doc.text(`Total Paid: ₹${totalPaid.toLocaleString()}   |   Total Pending: ₹${totalPending.toLocaleString()}   |   Records: ${payments.length}`, 14, y);
   y += 8;
 
-  doc.autoTable({
+  autoTable(doc, {
     startY: y,
     head: [["#", "Student", "Room", "Amount (₹)", "Status", "Date"]],
     body: payments.map((p, i) => [
@@ -136,7 +136,7 @@ export const exportAttendancePDF = (students, attendance, date) => {
   doc.text(`Date: ${date}   |   Present: ${present}   |   Absent: ${absent}   |   Total: ${students.length}`, 14, y);
   y += 8;
 
-  doc.autoTable({
+  autoTable(doc, {
     startY: y,
     head: [["#", "Student Name", "Room", "Status"]],
     body: students.map((s, i) => [

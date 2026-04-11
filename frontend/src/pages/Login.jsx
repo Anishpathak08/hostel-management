@@ -152,7 +152,7 @@ const Login = () => {
             </div>
 
             {/* Password */}
-            <div className="mb-8">
+            <div className="mb-2">
               <label className="text-sm text-white/50 block mb-1.5">
                 Password
               </label>
@@ -165,6 +165,15 @@ const Login = () => {
                 required
                 className="w-full px-4 py-3 bg-white/[0.06] border border-white/[0.08] text-white placeholder-white/25 rounded-xl focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/30 outline-none transition"
               />
+            </div>
+
+            <div className="mb-6 text-right">
+              <Link
+                to="/forgot-password"
+                className="text-sm text-blue-400/70 hover:text-blue-300 transition-colors"
+              >
+                Forgot password?
+              </Link>
             </div>
 
             {/* SUBMIT */}
