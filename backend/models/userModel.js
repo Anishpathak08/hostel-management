@@ -112,6 +112,55 @@ const UserModel = {
       callback
     );
   },
+
+  // Email verification methods
+  createVerificationCode: (email, code, type, expiresAt, callback) => {
+    connection.query(
+      'INSERT INTO email_verifications (email, code, type, expires_at) VALUES (?, ?, ?, ?)',
+      [email, code, type, expiresAt],
+      callback
+    );
+  },
+
+  findValidVerificationCode: (email, code, type, callback) => {
+    connection.query(
+      'SELECT * FROM email_verifications WHERE email = ? AND code = ? AND type = ? AND used = 0 AND expires_at > NOW() ORDER BY created_at DESC LIMIT 1',
+      [email, code, type],
+      callback
+    );
+  },
+
+  markVerificationCodeUsed: (email, code, callback) => {
+    connection.query(
+      'UPDATE email_verifications SET used = 1 WHERE email = ? AND code = ?',
+      [email, code],
+      callback
+    );
+  },
+
+  setEmailVerified: (email, callback) => {
+    connection.query(
+      'UPDATE users SET email_verified = 1 WHERE email = ?',
+      [email],
+      callback
+    );
+  },
+
+  clearFirstLogin: (id, callback) => {
+    connection.query(
+      'UPDATE users SET is_first_login = 0, email_verified = 1 WHERE id = ?',
+      [id],
+      callback
+    );
+  },
+
+  updateEmail: (id, newEmail, callback) => {
+    connection.query(
+      'UPDATE users SET email = ?, email_verified = 0 WHERE id = ?',
+      [newEmail, id],
+      callback
+    );
+  },
 };
 
 module.exports = UserModel;

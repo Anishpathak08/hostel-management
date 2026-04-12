@@ -3,7 +3,7 @@ const router = express.Router();
 const multer = require('multer');
 const path = require('path');
 const crypto = require('crypto');
-const { register, registerStudent, login, getProfile, updateProfile, changePassword, uploadProfilePic, exportMyData, exportStudentsData, forgotPassword, resetPassword } = require('../controllers/userController');
+const { register, registerStudent, login, getProfile, updateProfile, changePassword, uploadProfilePic, exportMyData, exportStudentsData, forgotPassword, resetPassword, verifyEmail, resendVerificationCode } = require('../controllers/userController');
 const { authenticate, adminOnly } = require('../middleware/auth');
 
 // Multer config for profile pics
@@ -31,6 +31,8 @@ router.post('/register', register);
 router.post('/login', login);
 router.post('/forgot-password', forgotPassword);
 router.post('/reset-password', resetPassword);
+router.post('/verify-email', verifyEmail);
+router.post('/resend-code', resendVerificationCode);
 router.post('/students/register', authenticate, adminOnly, registerStudent);
 
 // Profile routes (authenticated)

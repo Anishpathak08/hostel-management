@@ -5,7 +5,7 @@ const nodemailer = require('nodemailer');
 const UserModel = require('../models/userModel');
 const db = require('../db');
 
-// Admin Registration (creates a new tenant)
+// Admin Registration (creates a new tenant) — sends email verification code
 const register = async (req, res) => {
   const { name, email, password } = req.body;
 
@@ -43,7 +43,27 @@ const register = async (req, res) => {
           console.error(err2);
           return res.status(500).json({ message: 'Error registering user' });
         }
-        res.status(201).json({ message: 'Admin registered successfully' });
+
+        // Send verification code
+        const code = generateOTP();
+        const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+        UserModel.createVerificationCode(email, code, 'registration', expiresAt, (err3) => {
+          if (err3) {
+            console.error(err3);
+            return res.status(500).json({ message: 'Error generating verification code' });
+          }
+
+          sendVerificationEmail(email, name, code, 'registration')
+            .then(() => {
+              res.status(201).json({ message: 'Registration successful! Check your email for verification code.', requiresVerification: true, email });
+            })
+            .catch((mailErr) => {
+              console.error('Email send error:', mailErr);
+              // Still registered but email failed — they can request a new code
+              res.status(201).json({ message: 'Registered. Email delivery failed — use "Resend Code" to verify.', requiresVerification: true, email });
+            });
+        });
       });
     });
   } catch (error) {
@@ -107,6 +127,28 @@ const login = (req, res) => {
     const match = await bcrypt.compare(password, user.password);
     if (!match) {
       return res.status(400).json({ message: 'Incorrect password' });
+    }
+
+    // Check if admin has verified their email
+    if (user.role === 'admin' && !user.email_verified) {
+      // Send a new code
+      const code = generateOTP();
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+      UserModel.createVerificationCode(email, code, 'registration', expiresAt, () => {
+        sendVerificationEmail(email, user.name, code, 'registration').catch(() => {});
+      });
+      return res.status(403).json({ message: 'Email not verified. A new verification code has been sent.', requiresVerification: true, email, verificationType: 'registration' });
+    }
+
+    // Check if student needs first-login verification
+    if (user.role === 'student' && user.is_first_login) {
+      // Send verification code for first login
+      const code = generateOTP();
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+      UserModel.createVerificationCode(email, code, 'first_login', expiresAt, () => {
+        sendVerificationEmail(email, user.name, code, 'first_login').catch(() => {});
+      });
+      return res.status(403).json({ message: 'First login! A verification code has been sent to your email.', requiresVerification: true, email, verificationType: 'first_login' });
     }
 
     const token = jwt.sign(
@@ -219,7 +261,7 @@ const exportMyData = (req, res) => {
 
 // Admin: export all students data for PDF
 const exportStudentsData = (req, res) => {
-  db.query(`SELECT s.id as student_id, u.name, u.email, u.phone, r.room_number, u.created_at
+  db.query(`SELECT s.id as student_id, u.name, u.email, u.phone, u.profilePic, r.room_number, u.created_at
     FROM students s JOIN users u ON s.userId = u.id LEFT JOIN rooms r ON s.roomId = r.id
     WHERE s.tenantId = ? ORDER BY u.name`, [req.user.tenantId], (err, results) => {
     if (err) return res.status(500).json({ message: 'Server error' });
@@ -227,7 +269,7 @@ const exportStudentsData = (req, res) => {
   });
 };
 
-// Email transporter for password reset
+// Email transporter for all email operations
 const transporter = nodemailer.createTransport({
   host: process.env.EMAIL_HOST || 'smtp.gmail.com',
   port: parseInt(process.env.EMAIL_PORT) || 587,
@@ -237,6 +279,42 @@ const transporter = nodemailer.createTransport({
     pass: process.env.EMAIL_PASS,
   },
 });
+
+// Helper: generate 6-digit OTP
+const generateOTP = () => {
+  return crypto.randomInt(100000, 999999).toString();
+};
+
+// Helper: send verification email
+const sendVerificationEmail = (email, name, code, purpose) => {
+  const purposeText = purpose === 'registration' ? 'complete your admin registration'
+    : purpose === 'first_login' ? 'verify your student account'
+    : 'verify your email change';
+
+  const mailOptions = {
+    from: `"HostelMS" <${process.env.EMAIL_USER}>`,
+    to: email,
+    subject: `Verification Code — HostelMS`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 30px; background: #0F1729; color: #fff; border-radius: 16px;">
+        <div style="text-align: center; margin-bottom: 24px;">
+          <div style="display: inline-block; width: 40px; height: 40px; background: linear-gradient(135deg, #3B82F6, #7C3AED); border-radius: 12px; line-height: 40px; font-weight: bold; font-size: 18px; color: #fff;">H</div>
+          <h2 style="margin: 12px 0 0; color: #fff;">HostelMS</h2>
+        </div>
+        <p style="color: #94a3b8;">Hi <strong style="color: #fff;">${name}</strong>,</p>
+        <p style="color: #94a3b8;">Use the code below to ${purposeText}:</p>
+        <div style="text-align: center; margin: 28px 0;">
+          <div style="display: inline-block; padding: 16px 40px; background: linear-gradient(to right, #3B82F6, #7C3AED); border-radius: 12px; font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #fff;">${code}</div>
+        </div>
+        <p style="color: #64748b; font-size: 13px;">This code expires in <strong>10 minutes</strong>. If you didn't request this, just ignore this email.</p>
+        <hr style="border: none; border-top: 1px solid #1e293b; margin: 24px 0;" />
+        <p style="color: #475569; font-size: 12px; text-align: center;">HostelMS — Hostel Management System</p>
+      </div>
+    `,
+  };
+
+  return transporter.sendMail(mailOptions);
+};
 
 // Forgot Password — sends reset link to email
 const forgotPassword = (req, res) => {
@@ -321,4 +399,77 @@ const resetPassword = async (req, res) => {
   });
 };
 
-module.exports = { register, registerStudent, login, getProfile, updateProfile, changePassword, uploadProfilePic, exportMyData, exportStudentsData, forgotPassword, resetPassword };
+// Verify email with OTP code
+const verifyEmail = (req, res) => {
+  const { email, code, type } = req.body;
+  if (!email || !code || !type) return res.status(400).json({ message: 'Email, code, and type are required' });
+
+  UserModel.findValidVerificationCode(email, code, type, (err, results) => {
+    if (err) return res.status(500).json({ message: 'Server error' });
+    if (results.length === 0) return res.status(400).json({ message: 'Invalid or expired verification code' });
+
+    UserModel.markVerificationCodeUsed(email, code, () => {});
+
+    if (type === 'registration' || type === 'email_change') {
+      // Mark email as verified
+      UserModel.setEmailVerified(email, (err2) => {
+        if (err2) return res.status(500).json({ message: 'Server error' });
+        res.json({ message: 'Email verified successfully! You can now login.' });
+      });
+    } else if (type === 'first_login') {
+      // Mark first login complete and verify email, then return token
+      UserModel.findByEmail(email, (err2, users) => {
+        if (err2 || users.length === 0) return res.status(500).json({ message: 'Server error' });
+        const user = users[0];
+        UserModel.clearFirstLogin(user.id, (err3) => {
+          if (err3) return res.status(500).json({ message: 'Server error' });
+
+          const token = jwt.sign(
+            { id: user.id, role: user.role, tenantId: user.tenantId },
+            process.env.JWT_SECRET,
+            { expiresIn: '8h' }
+          );
+
+          res.json({
+            message: 'Account verified successfully!',
+            token,
+            user: {
+              id: user.id,
+              name: user.name,
+              email: user.email,
+              role: user.role,
+              tenantId: user.tenantId,
+              phone: user.phone || '',
+              profilePic: user.profilePic || '',
+            },
+          });
+        });
+      });
+    }
+  });
+};
+
+// Resend verification code
+const resendVerificationCode = (req, res) => {
+  const { email, type } = req.body;
+  if (!email || !type) return res.status(400).json({ message: 'Email and type are required' });
+
+  UserModel.findByEmail(email, (err, results) => {
+    if (err) return res.status(500).json({ message: 'Server error' });
+    if (results.length === 0) return res.status(400).json({ message: 'User not found' });
+
+    const user = results[0];
+    const code = generateOTP();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+    UserModel.createVerificationCode(email, code, type, expiresAt, (err2) => {
+      if (err2) return res.status(500).json({ message: 'Server error' });
+
+      sendVerificationEmail(email, user.name, code, type)
+        .then(() => res.json({ message: 'Verification code sent to your email.' }))
+        .catch(() => res.status(500).json({ message: 'Failed to send email. Check email configuration.' }));
+    });
+  });
+};
+
+module.exports = { register, registerStudent, login, getProfile, updateProfile, changePassword, uploadProfilePic, exportMyData, exportStudentsData, forgotPassword, resetPassword, verifyEmail, resendVerificationCode };

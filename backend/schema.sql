@@ -17,6 +17,19 @@ CREATE TABLE IF NOT EXISTS users (
   tenantId INT NOT NULL,
   profilePic VARCHAR(255) DEFAULT NULL,
   phone VARCHAR(20) DEFAULT NULL,
+  email_verified TINYINT(1) DEFAULT 0,
+  is_first_login TINYINT(1) DEFAULT 1,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Email verification codes
+CREATE TABLE IF NOT EXISTS email_verifications (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(255) NOT NULL,
+  code VARCHAR(6) NOT NULL,
+  type ENUM('registration', 'first_login', 'email_change') NOT NULL,
+  expires_at DATETIME NOT NULL,
+  used TINYINT(1) DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AdminLayout from "../components/AdminLayout";
 import { useTheme } from "../context/ThemeContext";
-import { getDashboardStats, getDashboardCharts } from "../services/api";
+import { getDashboardStats, getDashboardCharts, getSOSAlerts, getActiveSOSCount } from "../services/api";
 import {
   AreaChart, Area, PieChart, Pie, Cell,
   XAxis, YAxis, Tooltip, ResponsiveContainer, Legend,
@@ -34,6 +34,8 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState(null);
   const [isLive, setIsLive] = useState(true);
+  const [sosAlerts, setSosAlerts] = useState([]);
+  const [sosCount, setSosCount] = useState(0);
   const { isDark } = useTheme();
 
   const tooltipStyle = {
@@ -45,10 +47,12 @@ const Dashboard = () => {
   };
 
   const fetchAll = useCallback(() => {
-    Promise.all([getDashboardStats(), getDashboardCharts()])
-      .then(([statsRes, chartsRes]) => {
+    Promise.all([getDashboardStats(), getDashboardCharts(), getSOSAlerts().catch(() => ({ data: [] })), getActiveSOSCount().catch(() => ({ data: { count: 0 } }))])
+      .then(([statsRes, chartsRes, sosRes, sosCountRes]) => {
         setStats(statsRes.data);
         setCharts(chartsRes.data);
+        setSosAlerts((sosRes.data || []).filter(a => a.status === 'active'));
+        setSosCount(sosCountRes.data?.count || 0);
         setLastUpdated(new Date());
       })
       .catch(() => {})
@@ -161,6 +165,52 @@ const Dashboard = () => {
             ))}
           </div>
 
+          {/* SOS Emergency Alerts */}
+          {sosAlerts.length > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="mb-8 bg-red-50 border-2 border-red-200 rounded-2xl shadow-md p-6"
+            >
+              <div className="flex items-center gap-3 mb-4">
+                <span className="w-3 h-3 rounded-full bg-red-500 animate-pulse" />
+                <h3 className="text-lg font-bold text-red-700">
+                  🚨 Active SOS Alerts ({sosCount})
+                </h3>
+              </div>
+              <div className="space-y-3">
+                {sosAlerts.slice(0, 5).map((alert, i) => (
+                  <motion.div
+                    key={alert.id}
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.05 }}
+                    className="flex items-start gap-4 p-4 rounded-xl bg-white border border-red-100 shadow-sm"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-lg font-bold shrink-0">
+                      {alert.student_name?.charAt(0)?.toUpperCase() || '!'}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold text-gray-800 text-sm">
+                        {alert.student_name || 'Unknown Student'}
+                        {alert.room_number && (
+                          <span className="ml-2 px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700">
+                            Room {alert.room_number}
+                          </span>
+                        )}
+                      </p>
+                      <p className="text-sm text-gray-600 mt-0.5">{alert.message}</p>
+                      <p className="text-xs text-gray-400 mt-1">
+                        {alert.student_email} · {new Date(alert.created_at).toLocaleString()}
+                      </p>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          )}
+
           {/* Charts Row */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
             {/* Payment Trends - Area Chart */}
@@ -258,9 +308,13 @@ const Dashboard = () => {
                         transition={{ delay: i * 0.05 }}
                         className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 hover:bg-indigo-50 transition"
                       >
-                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 text-white flex items-center justify-center text-sm font-bold shrink-0">
-                          {s.name?.charAt(0)?.toUpperCase()}
-                        </div>
+                        {s.profilePic ? (
+                          <img src={`${process.env.REACT_APP_API_URL ? process.env.REACT_APP_API_URL.replace('/api', '') : 'http://localhost:5000'}/uploads/avatars/${s.profilePic}`} alt="" className="w-9 h-9 rounded-full object-cover shrink-0" />
+                        ) : (
+                          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 text-white flex items-center justify-center text-sm font-bold shrink-0">
+                            {s.name?.charAt(0)?.toUpperCase()}
+                          </div>
+                        )}
                         <div className="flex-1 min-w-0">
                           <p className="font-semibold text-gray-800 text-sm truncate">{s.name}</p>
                           <p className="text-xs text-gray-400 truncate">{s.email}</p>

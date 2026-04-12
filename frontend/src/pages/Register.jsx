@@ -17,9 +17,14 @@ const Register = () => {
     setError("");
     setSuccess("");
     try {
-      await registerUser({ name, email, password, role: "admin" });
-      setSuccess("Registration successful! Redirecting to login...");
-      setTimeout(() => navigate("/login"), 2000);
+      const res = await registerUser({ name, email, password, role: "admin" });
+      if (res.data.requiresVerification) {
+        setSuccess("Registration successful! Redirecting to email verification...");
+        setTimeout(() => navigate(`/verify-email?email=${encodeURIComponent(email)}&type=registration`), 1500);
+      } else {
+        setSuccess("Registration successful! Redirecting to login...");
+        setTimeout(() => navigate("/login"), 2000);
+      }
     } catch (err) {
       setError(err.response?.data?.message || "Registration failed");
     }

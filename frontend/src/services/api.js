@@ -18,6 +18,8 @@ export const registerUser = (userData) => API.post('/register', userData);
 export const loginUser = (credentials) => API.post('/login', credentials);
 export const forgotPassword = (data) => API.post('/forgot-password', data);
 export const resetPassword = (data) => API.post('/reset-password', data);
+export const verifyEmail = (data) => API.post('/verify-email', data);
+export const resendVerificationCode = (data) => API.post('/resend-code', data);
 
 // Profile / Settings APIs
 export const getProfile = () => API.get('/profile');

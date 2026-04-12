@@ -7,7 +7,7 @@ import AdminLayout from "../components/AdminLayout";
 import StudentLayout from "../components/StudentLayout";
 import { getProfile, updateProfile, changePassword, uploadAvatar, exportMyData } from "../services/api";
 
-const AVATAR_BASE = "http://localhost:5000/uploads/avatars/";
+const AVATAR_BASE = `${process.env.REACT_APP_API_URL ? process.env.REACT_APP_API_URL.replace('/api', '') : 'http://localhost:5000'}/uploads/avatars/`;
 
 const tabs = [
   { id: "profile", label: "Profile", icon: "👤" },

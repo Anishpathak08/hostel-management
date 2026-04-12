@@ -103,7 +103,7 @@ const AdminLayout = ({ children }) => {
             </div>
             <div className="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm overflow-hidden">
               {user?.profilePic ? (
-                <img src={`http://localhost:5000/uploads/avatars/${user.profilePic}`} alt="" className="w-full h-full object-cover" />
+                <img src={`${process.env.REACT_APP_API_URL ? process.env.REACT_APP_API_URL.replace('/api', '') : 'http://localhost:5000'}/uploads/avatars/${user.profilePic}`} alt="" className="w-full h-full object-cover" />
               ) : (
                 user?.name?.charAt(0)?.toUpperCase() || "A"
               )}

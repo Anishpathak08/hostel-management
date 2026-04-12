@@ -1,5 +1,6 @@
 const ComplaintModel = require('../models/complaintModel');
 const NotificationModel = require('../models/notificationModel');
+const db = require('../db');
 
 // Submit complaint (student or admin)
 const addComplaint = (req, res) => {
@@ -16,8 +17,14 @@ const addComplaint = (req, res) => {
       console.error(err);
       return res.status(500).json({ message: 'Error submitting complaint' });
     }
-    // Notify admins
-    NotificationModel.create(null, 'New Complaint', `A new complaint has been submitted.`, 'warning', tenantId, () => {});
+    // Notify all admins (targeted, not broadcast)
+    db.query('SELECT id FROM users WHERE role = "admin" AND tenantId = ?', [tenantId], (err2, admins) => {
+      if (!err2 && admins.length > 0) {
+        admins.forEach((admin) => {
+          NotificationModel.create(admin.id, 'New Complaint', 'A new complaint has been submitted.', 'warning', tenantId, () => {});
+        });
+      }
+    });
     res.status(201).json({ message: 'Complaint submitted successfully' });
   });
 };
@@ -61,6 +68,14 @@ const updateComplaint = (req, res) => {
     }
     if (results.affectedRows === 0) {
       return res.status(404).json({ message: 'Complaint not found' });
+    }
+    // Notify the student who filed the complaint
+    if (req.body.status) {
+      db.query('SELECT userId FROM complaints WHERE id = ? AND tenantId = ?', [id, tenantId], (err2, rows) => {
+        if (!err2 && rows.length > 0) {
+          NotificationModel.create(rows[0].userId, `Complaint ${req.body.status.charAt(0).toUpperCase() + req.body.status.slice(1)}`, `Your complaint has been marked as ${req.body.status}.`, 'info', tenantId, () => {});
+        }
+      });
     }
     res.status(200).json({ message: 'Complaint updated successfully' });
   });

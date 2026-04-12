@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { loginUser } from "../services/api";
 import AuthNavbar from "../components/AuthNavbar";
 
 const Login = () => {
   const { login } = useAuth();
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -18,7 +19,13 @@ const Login = () => {
       const res = await loginUser({ email, password });
       login(res.data.token, res.data.user);
     } catch (err) {
-      setError(err.response?.data?.message || "Login failed");
+      const data = err.response?.data;
+      if (data?.requiresVerification) {
+        // Redirect to verification page
+        navigate(`/verify-email?email=${encodeURIComponent(data.email)}&type=${data.verificationType}`);
+      } else {
+        setError(data?.message || "Login failed");
+      }
     }
   };
 

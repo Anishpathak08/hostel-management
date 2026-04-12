@@ -12,7 +12,7 @@ const StudentModel = {
   getByTenant: (tenantId, callback) => {
     connection.query(
       `SELECT s.id, s.userId, s.roomId, s.created_at,
-              u.name, u.email,
+              u.name, u.email, u.profilePic,
               r.room_number
        FROM students s
        JOIN users u ON s.userId = u.id
@@ -63,7 +63,7 @@ const StudentModel = {
 
   getRecent: (tenantId, limit, callback) => {
     connection.query(
-      `SELECT s.id, u.name, u.email, s.created_at, r.room_number
+      `SELECT s.id, u.name, u.email, u.profilePic, s.created_at, r.room_number
        FROM students s
        JOIN users u ON s.userId = u.id
        LEFT JOIN rooms r ON s.roomId = r.id

@@ -81,6 +81,12 @@ const resolveSOS = (req, res) => {
 
   SOSModel.resolve(id, tenantId, resolvedBy, (err) => {
     if (err) return res.status(500).json({ message: 'Error resolving SOS' });
+    // Notify the student that their SOS was resolved
+    connection.query('SELECT userId FROM sos_alerts WHERE id = ? AND tenantId = ?', [id, tenantId], (err2, rows) => {
+      if (!err2 && rows.length > 0) {
+        NotificationModel.create(rows[0].userId, 'SOS Resolved', 'Your emergency SOS alert has been acknowledged and resolved.', 'info', tenantId, () => {});
+      }
+    });
     res.status(200).json({ message: 'SOS alert resolved' });
   });
 };

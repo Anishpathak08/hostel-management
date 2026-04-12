@@ -2,14 +2,32 @@ const StudentModel = require('../models/studentModel');
 const UserModel = require('../models/userModel');
 const NotificationModel = require('../models/notificationModel');
 const bcrypt = require('bcrypt');
+const nodemailer = require('nodemailer');
 
-// Add student (creates user + student record)
+// Email transporter
+const transporter = nodemailer.createTransport({
+  host: process.env.EMAIL_HOST || 'smtp.gmail.com',
+  port: parseInt(process.env.EMAIL_PORT) || 587,
+  secure: false,
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
+  },
+});
+
+// Add student (creates user + student record) — sends credentials via email
 const addStudent = async (req, res) => {
   const { name, email, password, roomId } = req.body;
   const tenantId = req.user.tenantId;
 
   if (!name || !email || !password) {
     return res.status(400).json({ message: 'Name, email, and password are required' });
+  }
+
+  // Validate email format
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    return res.status(400).json({ message: 'Please enter a valid email address for the student' });
   }
 
   try {
@@ -30,7 +48,44 @@ const addStudent = async (req, res) => {
           return res.status(500).json({ message: 'Error creating student record' });
         }
         NotificationModel.create(null, 'New Student', `${name} has been registered as a student.`, 'success', tenantId, () => {});
-        res.status(201).json({ message: 'Student added successfully' });
+
+        // Send credentials email to student
+        const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+        const mailOptions = {
+          from: `"HostelMS" <${process.env.EMAIL_USER}>`,
+          to: email,
+          subject: 'Your HostelMS Account — Login Credentials',
+          html: `
+            <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 30px; background: #0F1729; color: #fff; border-radius: 16px;">
+              <div style="text-align: center; margin-bottom: 24px;">
+                <div style="display: inline-block; width: 40px; height: 40px; background: linear-gradient(135deg, #3B82F6, #7C3AED); border-radius: 12px; line-height: 40px; font-weight: bold; font-size: 18px; color: #fff;">H</div>
+                <h2 style="margin: 12px 0 0; color: #fff;">HostelMS</h2>
+              </div>
+              <p style="color: #94a3b8;">Hi <strong style="color: #fff;">${name}</strong>,</p>
+              <p style="color: #94a3b8;">Your hostel management account has been created. Here are your login credentials:</p>
+              <div style="background: #1e293b; border-radius: 12px; padding: 20px; margin: 20px 0;">
+                <p style="color: #94a3b8; margin: 4px 0;">📧 <strong style="color: #fff;">Email:</strong> ${email}</p>
+                <p style="color: #94a3b8; margin: 4px 0;">🔑 <strong style="color: #fff;">Password:</strong> ${password}</p>
+              </div>
+              <p style="color: #94a3b8;">On your first login, you'll need to verify your email with a code sent to this address.</p>
+              <div style="text-align: center; margin: 24px 0;">
+                <a href="${frontendUrl}/login" style="display: inline-block; padding: 14px 32px; background: linear-gradient(to right, #3B82F6, #7C3AED); color: #fff; text-decoration: none; border-radius: 12px; font-weight: 600; font-size: 15px;">Login Now</a>
+              </div>
+              <p style="color: #64748b; font-size: 13px;">⚠️ Please change your password after your first login for security.</p>
+              <hr style="border: none; border-top: 1px solid #1e293b; margin: 24px 0;" />
+              <p style="color: #475569; font-size: 12px; text-align: center;">HostelMS — Hostel Management System</p>
+            </div>
+          `,
+        };
+
+        transporter.sendMail(mailOptions, (mailErr) => {
+          if (mailErr) {
+            console.error('Credentials email error:', mailErr);
+            // Student created but email failed
+            return res.status(201).json({ message: 'Student added successfully. Email delivery failed — share credentials manually.' });
+          }
+          res.status(201).json({ message: 'Student added successfully. Login credentials sent to their email.' });
+        });
       });
     });
   } catch (error) {

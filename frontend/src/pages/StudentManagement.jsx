@@ -210,9 +210,13 @@ const StudentManagement = () => {
                 <motion.tr key={s.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} whileHover={{ backgroundColor: "rgba(249,250,251,1)" }} className="transition">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 text-white flex items-center justify-center text-sm font-bold shrink-0">
-                        {s.name?.charAt(0)?.toUpperCase()}
-                      </div>
+                      {s.profilePic ? (
+                        <img src={`${process.env.REACT_APP_API_URL ? process.env.REACT_APP_API_URL.replace('/api', '') : 'http://localhost:5000'}/uploads/avatars/${s.profilePic}`} alt="" className="w-9 h-9 rounded-full object-cover shrink-0" />
+                      ) : (
+                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 text-white flex items-center justify-center text-sm font-bold shrink-0">
+                          {s.name?.charAt(0)?.toUpperCase()}
+                        </div>
+                      )}
                       <span className="font-semibold">{s.name}</span>
                     </div>
                   </td>
